@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+{% block title %}Reports, Indian Validation & Context Analytics - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Institutional Reports &amp; Indian Higher Education Context</h3>
+    <p class="text-muted small mb-0">Exportable risk reports, Indian domain validation (UCI #467 &amp; #582), and UDISE+ / AISHE benchmarks</p>
+  </div>
+  <a href="{{ url_for('main.export_csv_report') }}" class="btn btn-success btn-sm">
+    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export Full Predictions CSV
+  </a>
+</div>
+
+<!-- Indian Validation Findings (Synopsis Step 8) -->
+{% if indian_val.uci_467_validation %}
+<div class="card-modern mb-4">
+  <div class="card-header bg-primary-subtle text-primary-emphasis">
+    Indian Domain Validation: {{ indian_val.uci_467_validation.dataset_name }}
+  </div>
+  <div class="card-body">
+    <p class="small text-muted mb-2">{{ indian_val.uci_467_validation.disclaimer }}</p>
+    <div class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <div class="border rounded p-3 bg-light small">
+          <div><strong>Records Evaluated:</strong> {{ indian_val.uci_467_validation.total_records }}</div>
+          <div><strong>At-Risk Proxy Rate:</strong> {{ indian_val.uci_467_validation.at_risk_percentage }}%</div>
+          <div><strong>5-Fold Proxy ROC-AUC:</strong> {{ indian_val.uci_467_validation.cv_5fold_roc_auc }}</div>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="small fw-semibold mb-2">Top Academic &amp; Socio-Economic Risk Drivers in Indian College Data:</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for item in indian_val.uci_467_validation.top_risk_factors %}
+            <span class="badge bg-dark-subtle text-dark border px-2 py-1">{{ item.feature }} ({{ "%.3f"|format(item.importance) }})</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- UDISE+ & AISHE 2023-24 Context Table -->
+<div class="card-modern mb-4">
+  <div class="card-header">India Higher Education &amp; UDISE+ State-Wise Dropout Context</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>State / UT</th>
+          <th>Region</th>
+          <th>UDISE+ Secondary Dropout Rate (%)</th>
+          <th>AISHE Higher Education GER (%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in context_records %}
+        <tr class="{% if row.State_UT in ('All India (National)', 'Karnataka') %}table-warning fw-semibold{% endif %}">
+          <td>{{ row.State_UT }}</td>
+          <td>{{ row.Region }}</td>
+          <td>{{ row.Secondary_Dropout_Rate_Pct }}%</td>
+          <td>{{ row.Higher_Ed_GER_Pct }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Individual Student PDF Download Directory -->
+<div class="card-modern">
+  <div class="card-header">Individual Student Risk Assessment PDF Reports</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Latest Stage</th>
+          <th>Risk Category</th>
+          <th>Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          {% set p = s.latest_prediction %}
+          <tr>
+            <td class="fw-bold">{{ s.student_id }}</td>
+            <td>{{ s.department }}</td>
+            <td>{{ p.prediction_stage|title if p else "-" }}</td>
+            <td>{{ p.risk_category if p else "Not Predicted" }}</td>
+            <td>
+              {% if p %}
+                <a href="{{ url_for('main.export_student_pdf', student_id=s.student_id) }}" class="btn btn-xs btn-outline-danger py-0 px-2 small">
+                  <i class="bi bi-file-pdf me-1"></i> PDF Report
+                </a>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

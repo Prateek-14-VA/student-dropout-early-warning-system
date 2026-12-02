@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-11-30T07:29:44.229678",
+  "admission_stage": {
+    "stage": "admission",
+    "selected_model": "Random Forest",
+    "class_names": [
+      "Dropout",
+      "Enrolled",
+      "Graduate"
+    ],
+    "evaluated_at": "2026-11-30T07:27:38.741753",
+    "models": {
+      "Logistic Regression": {
+        "cv_macro_f1_mean": 0.5617,
+        "cv_macro_f1_std": 0.0096,
+        "cv_accuracy_mean": 0.5985,
+        "cv_roc_auc_mean": 0.7637,
+        "test_accuracy": 0.5616,
+        "test_macro_f1": 0.5302,
+        "test_dropout_recall": 0.5915,
+        "test_roc_auc": 0.738,
+        "confusion_matrix": [
+          [
+            168,
+            62,
+            54
+          ],
+          [
+            30,
+            68,
+            61
+          ],
+          [
+            58,
+            123,
+            261
+          ]
+        ]
+      },
+      "Random Forest": {
+        "cv_macro_f1_mean": 0.5693,
+        "cv_macro_f1_std": 0.0098,
+        "cv_accuracy_mean": 0.6375,
+        "cv_roc_auc_mean": 0.7755,
+        "test_accuracy": 0.6192,
+        "test_macro_f1": 0.5515,
+        "test_dropout_recall": 0.6127,
+        "test_roc_auc": 0.7558,
+        "confusion_matrix": [
+          [
+            174,
+            39,
+            71
+          ],
+          [
+            38,
+            47,
+            74
+          ],
+          [
+            62,
+            53,
+            327
+          ]
+        ]
+      },
+      "XGBoost": {
+        "cv_macro_f1_mean": 0.569,
+        "cv_macro_f1_std": 0.0102,
+        "cv_accuracy_mean": 0.6513,
+        "cv_roc_auc_mean": 0.7791,
+        "test_accuracy": 0.6294,
+        "test_macro_f1": 0.5348,
+        "test_dropout_recall": 0.6056,
+        "test_roc_auc": 0.7586,
+        "confusion_matrix": [
+          [
+            172,
+            31,
+            81
+          ],
+          [
+            36,
+            31,
+            92
+          ],
+          [
+            51,
+            37,
+            354
+          ]
+        ]
+      }
+    }
+  },
+  "semester_stage": {
+    "stage": "semester",
+    "selected_model": "XGBoost",
+    "class_names": [
+      "Dropout",
+      "Enrolled",
+      "Graduate"
+    ],
+    "evaluated_at": "2026-11-30T07:28:48.512772",
+    "models": {
+      "Logistic Regression": {
+        "cv_macro_f1_mean": 0.67,
+        "cv_macro_f1_std": 0.0225,
+        "cv_accuracy_mean": 0.7146,
+        "cv_roc_auc_mean": 0.8573,
+        "test_accuracy": 0.6859,
+        "test_macro_f1": 0.646,
+        "test_dropout_recall": 0.6761,
+        "test_roc_auc": 0.8497,
+        "confusion_matrix": [
+          [
+            192,
+            64,
+            28
+          ],
+          [
+            29,
+            86,
+            44
+          ],
+          [
+            26,
+            87,
+            329
+          ]
+        ]
+      },
+      "Random Forest": {
+        "cv_macro_f1_mean": 0.6907,
+        "cv_macro_f1_std": 0.0223,
+        "cv_accuracy_mean": 0.7519,
+        "cv_roc_auc_mean": 0.8681,
+        "test_accuracy": 0.7288,
+        "test_macro_f1": 0.668,
+        "test_dropout_recall": 0.7113,
+        "test_roc_auc": 0.865,
+        "confusion_matrix": [
+          [
+            202,
+            46,
+            36
+          ],
+          [
+            40,
+            71,
+            48
+          ],
+          [
+            21,
+            49,
+            372
+          ]
+        ]
+      },
+      "XGBoost": {
+        "cv_macro_f1_mean": 0.6927,
+        "cv_macro_f1_std": 0.0181,
+        "cv_accuracy_mean": 0.7584,
+        "cv_roc_auc_mean": 0.8762,
+        "test_accuracy": 0.7311,
+        "test_macro_f1": 0.6654,
+        "test_dropout_recall": 0.7148,
+        "test_roc_auc": 0.8637,
+        "confusion_matrix": [
+          [
+            203,
+            42,
+            39
+          ],
+          [
+            39,
+            66,
+            54
+          ],
+          [
+            20,
+            44,
+            378
+          ]
+        ]
+      }
+    }
+  },
+  "stage_improvement_delta": {
+    "macro_f1_gain": 0.1139,
+    "dropout_recall_gain": 0.1021,
+    "roc_auc_gain": 0.1079
+  }
+}

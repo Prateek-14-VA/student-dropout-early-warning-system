@@ -1,0 +1,73 @@
+{
+  "validated_at": "2026-11-30T07:29:48.218573",
+  "uci_467_validation": {
+    "dataset_name": "UCI #467 - Indian Student Academics Performance (Hussain et al., 2018)",
+    "total_records": 131,
+    "at_risk_proxy_definition": "End-semester performance (esp) in ['F', 'Fail', 'P', 'Pass']",
+    "at_risk_count": 27,
+    "at_risk_percentage": 20.61,
+    "cv_5fold_f1": 0.6176,
+    "cv_5fold_recall": 0.4867,
+    "cv_5fold_roc_auc": 0.8835,
+    "top_risk_factors": [
+      {
+        "feature": "twp",
+        "importance": 0.1026
+      },
+      {
+        "feature": "arr",
+        "importance": 0.0963
+      },
+      {
+        "feature": "tnp",
+        "importance": 0.0868
+      },
+      {
+        "feature": "me",
+        "importance": 0.0795
+      },
+      {
+        "feature": "nf",
+        "importance": 0.0714
+      },
+      {
+        "feature": "sh",
+        "importance": 0.0694
+      },
+      {
+        "feature": "iap",
+        "importance": 0.0626
+      },
+      {
+        "feature": "atd",
+        "importance": 0.0573
+      }
+    ],
+    "disclaimer": "Reported strictly as Indian domain factor validation (proxy at-risk label), not combined with UCI #697 training labels."
+  },
+  "uci_582_admission_context": {
+    "dataset_name": "UCI #582 - Student Performance on an Entrance Examination (Assam, India)",
+    "total_records": 666,
+    "features": [
+      "Performance",
+      "Gender",
+      "Caste",
+      "coaching",
+      "time",
+      "Class_ten_education",
+      "twelve_education",
+      "medium",
+      "Class_",
+      "Class_XII_Percentage",
+      "Father_occupation",
+      "Mother_occupation"
+    ],
+    "performance_distribution": {
+      "Good": 210,
+      "Vg": 198,
+      "Average": 157,
+      "Excellent": 101
+    },
+    "design_takeaway": "Confirms strong role of prior qualifying exam scores (Class X/XII) and admission-stage preparation in predicting academic readiness."
+  }
+}

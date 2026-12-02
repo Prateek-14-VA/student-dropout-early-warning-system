@@ -1,0 +1,134 @@
+{
+  "evaluated_at": "2026-11-30T07:29:44.227676",
+  "ethical_note": "Sensitive attributes (e.g., Gender) are audited strictly to detect bias and ensure equitable support\u2014never to deny academic or financial opportunities.",
+  "admission_stage": {
+    "Gender": {
+      "attribute": "Gender",
+      "subgroups": {
+        "Male": {
+          "sample_size": 315,
+          "actual_dropout_rate": 0.4603,
+          "predicted_dropout_rate": 0.4889,
+          "dropout_recall_tpr": 0.7172,
+          "false_positive_rate": 0.2941
+        },
+        "Female": {
+          "sample_size": 570,
+          "actual_dropout_rate": 0.2439,
+          "predicted_dropout_rate": 0.2105,
+          "dropout_recall_tpr": 0.5036,
+          "false_positive_rate": 0.116
+        }
+      },
+      "equal_opportunity_diff": 0.2136,
+      "fpr_disparity": 0.1781
+    },
+    "Scholarship holder": {
+      "attribute": "Scholarship holder",
+      "subgroups": {
+        "Scholarship Holder": {
+          "sample_size": 205,
+          "actual_dropout_rate": 0.0927,
+          "predicted_dropout_rate": 0.0439,
+          "dropout_recall_tpr": 0.1579,
+          "false_positive_rate": 0.0323
+        },
+        "Non-Scholarship": {
+          "sample_size": 680,
+          "actual_dropout_rate": 0.3897,
+          "predicted_dropout_rate": 0.3897,
+          "dropout_recall_tpr": 0.6453,
+          "false_positive_rate": 0.2265
+        }
+      },
+      "equal_opportunity_diff": 0.4874,
+      "fpr_disparity": 0.1942
+    },
+    "Displaced": {
+      "attribute": "Displaced",
+      "subgroups": {
+        "Displaced / Outstation": {
+          "sample_size": 484,
+          "actual_dropout_rate": 0.2789,
+          "predicted_dropout_rate": 0.2231,
+          "dropout_recall_tpr": 0.4963,
+          "false_positive_rate": 0.1175
+        },
+        "Local Resident": {
+          "sample_size": 401,
+          "actual_dropout_rate": 0.3716,
+          "predicted_dropout_rate": 0.414,
+          "dropout_recall_tpr": 0.7181,
+          "false_positive_rate": 0.2341
+        }
+      },
+      "equal_opportunity_diff": 0.2218,
+      "fpr_disparity": 0.1166
+    }
+  },
+  "semester_stage": {
+    "Gender": {
+      "attribute": "Gender",
+      "subgroups": {
+        "Male": {
+          "sample_size": 315,
+          "actual_dropout_rate": 0.4603,
+          "predicted_dropout_rate": 0.419,
+          "dropout_recall_tpr": 0.7586,
+          "false_positive_rate": 0.1294
+        },
+        "Female": {
+          "sample_size": 570,
+          "actual_dropout_rate": 0.2439,
+          "predicted_dropout_rate": 0.2281,
+          "dropout_recall_tpr": 0.6691,
+          "false_positive_rate": 0.0858
+        }
+      },
+      "equal_opportunity_diff": 0.0895,
+      "fpr_disparity": 0.0436
+    },
+    "Scholarship holder": {
+      "attribute": "Scholarship holder",
+      "subgroups": {
+        "Scholarship Holder": {
+          "sample_size": 205,
+          "actual_dropout_rate": 0.0927,
+          "predicted_dropout_rate": 0.0829,
+          "dropout_recall_tpr": 0.4737,
+          "false_positive_rate": 0.043
+        },
+        "Non-Scholarship": {
+          "sample_size": 680,
+          "actual_dropout_rate": 0.3897,
+          "predicted_dropout_rate": 0.3603,
+          "dropout_recall_tpr": 0.7321,
+          "false_positive_rate": 0.1229
+        }
+      },
+      "equal_opportunity_diff": 0.2584,
+      "fpr_disparity": 0.0799
+    },
+    "Displaced": {
+      "attribute": "Displaced",
+      "subgroups": {
+        "Displaced / Outstation": {
+          "sample_size": 484,
+          "actual_dropout_rate": 0.2789,
+          "predicted_dropout_rate": 0.2459,
+          "dropout_recall_tpr": 0.6444,
+          "false_positive_rate": 0.0917
+        },
+        "Local Resident": {
+          "sample_size": 401,
+          "actual_dropout_rate": 0.3716,
+          "predicted_dropout_rate": 0.3566,
+          "dropout_recall_tpr": 0.7785,
+          "false_positive_rate": 0.1071
+        }
+      },
+      "equal_opportunity_diff": 0.1341,
+      "fpr_disparity": 0.0154
+    }
+  }
+}

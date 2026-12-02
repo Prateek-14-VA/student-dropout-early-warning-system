@@ -1,0 +1,120 @@
+﻿{% extends "base.html" %}
+{% block title %}Mentor Action Dashboard - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Faculty Mentor Action Dashboard</h3>
+    <p class="text-muted small mb-0">Prioritized student counselling queue and active intervention follow-ups</p>
+  </div>
+  <a href="{{ url_for('interventions.list_interventions') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-clipboard2-check me-1"></i> Full Intervention Tracker
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="text-danger small fw-semibold">High-Risk Students Needing Support</div>
+      <div class="fs-2 fw-bold text-danger">{{ high_risk_students|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="text-warning-emphasis small fw-semibold">Open / Pending Interventions</div>
+      <div class="fs-2 fw-bold text-warning-emphasis">{{ pending_interventions|length }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="text-success small fw-semibold">Completed Interventions</div>
+      <div class="fs-2 fw-bold text-success">{{ completed_count }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- High-Risk Priority Queue -->
+<div class="card-modern mb-4">
+  <div class="card-header bg-danger-subtle text-danger-emphasis">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i> Priority High-Risk Students
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Stage</th>
+          <th>Dropout Risk</th>
+          <th>Top SHAP Risk Driver</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stu in high_risk_students %}
+          {% set pred = stu.latest_prediction %}
+          {% set top_shap = pred.shap_explanations.first() %}
+          <tr>
+            <td class="fw-bold">{{ stu.student_id }}</td>
+            <td>{{ stu.department }}</td>
+            <td><span class="badge bg-secondary">{{ pred.prediction_stage|title }}</span></td>
+            <td><span class="badge badge-high-risk">{{ "%.1f"|format(pred.dropout_probability * 100) }}%</span></td>
+            <td class="small">{{ top_shap.explanation_text if top_shap else "Review profile" }}</td>
+            <td>
+              <a href="{{ url_for('main.student_profile', student_id=stu.student_id) }}" class="btn btn-sm btn-outline-primary">Profile</a>
+              <a href="{{ url_for('prediction.shap_explanation', prediction_id=pred.prediction_id) }}" class="btn btn-sm btn-outline-dark">SHAP</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No high-risk students flagged currently.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Active Interventions Quick Update -->
+<div class="card-modern">
+  <div class="card-header">Active Mentor Interventions Requiring Follow-Up</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Student ID</th>
+          <th>Identified Risk Factor</th>
+          <th>Recommended Action</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Quick Update</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for iv in pending_interventions[:8] %}
+        <tr>
+          <td class="fw-bold"><a href="{{ url_for('main.student_profile', student_id=iv.student_id) }}">{{ iv.student_id }}</a></td>
+          <td class="small fw-semibold">{{ iv.risk_factor }}</td>
+          <td class="small">{{ iv.recommended_action }}</td>
+          <td><span class="badge {% if iv.priority == 'High' %}bg-danger{% elif iv.priority == 'Medium' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ iv.priority }}</span></td>
+          <td><span class="badge bg-secondary">{{ iv.intervention_status }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('interventions.update_intervention', intervention_id=iv.intervention_id) }}" class="d-flex gap-1">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="next" value="{{ url_for('main.mentor_dashboard') }}" />
+              <select name="intervention_status" class="form-select form-select-sm" style="width: 125px;">
+                <option value="Pending" {% if iv.intervention_status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if iv.intervention_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if iv.intervention_status == 'Completed' %}selected{% endif %}>Completed</option>
+                <option value="Escalated" {% if iv.intervention_status == 'Escalated' %}selected{% endif %}>Escalated</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-success">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">All interventions are completed!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

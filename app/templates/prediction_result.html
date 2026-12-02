@@ -1,0 +1,127 @@
+﻿{% extends "base.html" %}
+{% block title %}Prediction Result ({{ student.student_id }}) - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Dropout Risk Assessment Result</h3>
+    <p class="text-muted small mb-0">Student ID: <strong>{{ student.student_id }}</strong> &bull; Evaluated: {{ prediction.prediction_date.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prediction.shap_explanation', prediction_id=prediction.prediction_id) }}" class="btn btn-dark btn-sm">
+      <i class="bi bi-diagram-3 me-1"></i> Detailed SHAP Explanation
+    </a>
+    <a href="{{ url_for('main.export_student_pdf', student_id=student.student_id) }}" class="btn btn-danger btn-sm">
+      <i class="bi bi-file-pdf me-1"></i> Export PDF Report
+    </a>
+  </div>
+</div>
+
+<!-- Top Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card">
+      <div class="text-muted small">Prediction Stage</div>
+      <div class="fs-5 fw-bold text-capitalize">{{ prediction.prediction_stage }} Stage</div>
+      <div class="text-muted" style="font-size: 0.75rem;">Model: {{ prediction.model_name }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card">
+      <div class="text-muted small">Predicted Outcome</div>
+      <div class="fs-5 fw-bold">{{ prediction.predicted_status }}</div>
+      <div class="text-muted" style="font-size: 0.75rem;">3-Class Classification</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card">
+      <div class="text-muted small">Estimated Dropout Risk</div>
+      <div class="fs-4 fw-bold text-danger">{{ "%.2f"|format(prediction.dropout_probability * 100) }}%</div>
+      <div class="text-muted" style="font-size: 0.75rem;">Dropout Class Probability</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card">
+      <div class="text-muted small">Assigned Risk Tier</div>
+      {% set r_cls = 'badge-high-risk' if prediction.risk_category == 'High Risk' else ('badge-medium-risk' if prediction.risk_category == 'Medium Risk' else 'badge-low-risk') %}
+      <div class="mt-1"><span class="badge {{ r_cls }} fs-6">{{ prediction.risk_category }}</span></div>
+      <div class="text-muted mt-1" style="font-size: 0.72rem;">Thresholds: &lt;35% Low | 35–64% Med | &ge;65% High</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3-Class Probability Distribution -->
+<div class="card-modern mb-4">
+  <div class="card-header">3-Class Probability Breakdown</div>
+  <div class="card-body">
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span class="text-danger">Dropout Probability</span>
+        <span>{{ "%.2f"|format(prediction.dropout_probability * 100) }}%</span>
+      </div>
+      <div class="progress" style="height: 12px;">
+        <div class="progress-bar bg-danger" style="width: {{ prediction.dropout_probability * 100 }}%"></div>
+      </div>
+    </div>
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span class="text-primary">Enrolled Probability</span>
+        <span>{{ "%.2f"|format(prediction.enrolled_probability * 100) }}%</span>
+      </div>
+      <div class="progress" style="height: 12px;">
+        <div class="progress-bar bg-primary" style="width: {{ prediction.enrolled_probability * 100 }}%"></div>
+      </div>
+    </div>
+    <div>
+      <div class="d-flex justify-content-between small fw-semibold mb-1">
+        <span class="text-success">Graduate Probability</span>
+        <span>{{ "%.2f"|format(prediction.graduate_probability * 100) }}%</span>
+      </div>
+      <div class="progress" style="height: 12px;">
+        <div class="progress-bar bg-success" style="width: {{ prediction.graduate_probability * 100 }}%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Top 5 SHAP Drivers -->
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Top 5 Explainable AI (SHAP) Contributing Factors</div>
+      <div class="card-body">
+        {% for item in shap_items %}
+          <div class="border-start border-4 {% if item.shap_value > 0 %}border-danger{% else %}border-success{% endif %} ps-3 py-1 mb-3">
+            <div class="d-flex justify-content-between small fw-bold">
+              <span>{{ item.display_name }} = {{ item.readable_value }}</span>
+              <span class="{% if item.shap_value > 0 %}text-danger{% else %}text-success{% endif %}">{{ "%+.4f"|format(item.shap_value) }}</span>
+            </div>
+            <div class="small text-muted">{{ item.explanation_text }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommended Interventions -->
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recommended Mentor Interventions</span>
+        <a href="{{ url_for('interventions.list_interventions') }}" class="btn btn-xs btn-outline-primary py-0 px-2 small">Manage All</a>
+      </div>
+      <div class="card-body">
+        {% for iv in interventions %}
+          <div class="border rounded-3 p-3 mb-2 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold small">{{ iv.risk_factor }}</span>
+              <span class="badge {% if iv.priority == 'High' %}bg-danger{% elif iv.priority == 'Medium' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ iv.priority }} Priority</span>
+            </div>
+            <p class="small mb-0">{{ iv.recommended_action }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

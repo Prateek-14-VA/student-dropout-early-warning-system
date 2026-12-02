@@ -1,0 +1,96 @@
+﻿{% extends "base.html" %}
+{% block title %}SHAP Explainability ({{ student.student_id }}) - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <span class="badge bg-dark mb-1">Explainable AI (SHAP)</span>
+    <h3 class="fw-bold mb-0">Individual Prediction Explanation: {{ student.student_id }}</h3>
+    <p class="text-muted small mb-0">
+      Stage: <strong>{{ prediction.prediction_stage|title }}</strong> &bull;
+      Model: <strong>{{ prediction.model_name }}</strong> &bull;
+      Dropout Risk: <strong class="text-danger">{{ "%.2f"|format(prediction.dropout_probability * 100) }}% ({{ prediction.risk_category }})</strong>
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prediction.prediction_result', prediction_id=prediction.prediction_id) }}" class="btn btn-outline-secondary btn-sm">Back to Result</a>
+    <a href="{{ url_for('main.export_student_pdf', student_id=student.student_id) }}" class="btn btn-danger btn-sm"><i class="bi bi-file-pdf me-1"></i> PDF Report</a>
+  </div>
+</div>
+
+<!-- Interactive SHAP Bar / Waterfall Contribution Chart -->
+<div class="card-modern mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Top 8 Feature Contributions to Dropout Risk (SHAP Values)</span>
+    <span class="small text-muted">Base Value: {{ shap_data.base_value }}</span>
+  </div>
+  <div class="card-body">
+    <div id="shapIndividualChart" style="height: 360px;"></div>
+  </div>
+</div>
+
+<!-- Factors Increasing vs Decreasing Dropout Risk -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern h-100 border-danger-subtle">
+      <div class="card-header bg-danger-subtle text-danger-emphasis">
+        <i class="bi bi-arrow-up-right-circle-fill me-1"></i> Factors Increasing Dropout Risk
+      </div>
+      <div class="card-body">
+        {% for f in shap_data.risk_increasing %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between small fw-bold">
+              <span>{{ f.display_name }} ({{ f.readable_value }})</span>
+              <span class="text-danger">+{{ "%.4f"|format(f.shap_value) }}</span>
+            </div>
+            <div class="small text-muted">{{ f.explanation_text }}</div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No strong risk-increasing factors detected.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card-modern h-100 border-success-subtle">
+      <div class="card-header bg-success-subtle text-success-emphasis">
+        <i class="bi bi-arrow-down-right-circle-fill me-1"></i> Factors Decreasing Dropout Risk (Protective)
+      </div>
+      <div class="card-body">
+        {% for f in shap_data.risk_decreasing %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between small fw-bold">
+              <span>{{ f.display_name }} ({{ f.readable_value }})</span>
+              <span class="text-success">{{ "%.4f"|format(f.shap_value) }}</span>
+            </div>
+            <div class="small text-muted">{{ f.explanation_text }}</div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No strong protective factors detected.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Global Model SHAP Summary Reference -->
+<div class="card-modern">
+  <div class="card-header">Global SHAP Feature Importance Reference ({{ prediction.prediction_stage|title }} Model)</div>
+  <div class="card-body text-center">
+    {% if prediction.prediction_stage == 'admission' %}
+      <img src="{{ url_for('static', filename='img/shap/global_shap_admission.png') }}" class="img-fluid rounded border" style="max-height: 400px;" alt="Global SHAP Admission" />
+    {% else %}
+      <img src="{{ url_for('static', filename='img/shap/global_shap_semester.png') }}" class="img-fluid rounded border" style="max-height: 400px;" alt="Global SHAP Semester" />
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const topFactors = {{ shap_data.top_factors | tojson }};
+  const baseVal = {{ shap_data.base_value | tojson }};
+  document.addEventListener("DOMContentLoaded", () => renderShapWaterfall(topFactors, baseVal));
+</script>
+{% endblock %}

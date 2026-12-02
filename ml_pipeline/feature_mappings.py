@@ -1,0 +1,181 @@
+﻿"""
+Official feature definitions and category codebooks for UCI Dataset #697:
+Predict Students' Dropout and Academic Success (Realinho et al., 2022).
+Strictly separates Admission-stage features from 1st-Semester features.
+"""
+
+ADMISSION_FEATURES = [
+    "Marital status",
+    "Application mode",
+    "Application order",
+    "Course",
+    "Daytime/evening attendance",
+    "Previous qualification",
+    "Previous qualification (grade)",
+    "Nacionality",
+    "Mother's qualification",
+    "Father's qualification",
+    "Mother's occupation",
+    "Father's occupation",
+    "Admission grade",
+    "Displaced",
+    "Educational special needs",
+    "Debtor",
+    "Tuition fees up to date",
+    "Gender",
+    "Scholarship holder",
+    "Age at enrollment",
+    "International",
+]
+
+SEMESTER_1_RAW_FEATURES = [
+    "Curricular units 1st sem (credited)",
+    "Curricular units 1st sem (enrolled)",
+    "Curricular units 1st sem (evaluations)",
+    "Curricular units 1st sem (approved)",
+    "Curricular units 1st sem (grade)",
+    "Curricular units 1st sem (without evaluations)",
+    "Unemployment rate",
+    "Inflation rate",
+    "GDP",
+]
+
+SEMESTER_1_ENGINEERED_FEATURES = [
+    "sem1_pass_ratio",
+    "sem1_failed_units",
+    "sem1_eval_ratio",
+    "grade_drop",
+]
+
+SEMESTER_STAGE_FEATURES = (
+    ADMISSION_FEATURES + SEMESTER_1_RAW_FEATURES + SEMESTER_1_ENGINEERED_FEATURES
+)
+
+FUTURE_LEAKAGE_COLUMNS = [
+    "Curricular units 2nd sem (credited)",
+    "Curricular units 2nd sem (enrolled)",
+    "Curricular units 2nd sem (evaluations)",
+    "Curricular units 2nd sem (approved)",
+    "Curricular units 2nd sem (grade)",
+    "Curricular units 2nd sem (without evaluations)",
+]
+
+TARGET_COLUMN = "Target"
+TARGET_CLASSES = ["Dropout", "Enrolled", "Graduate"]
+
+CATEGORY_LABELS = {
+    "Marital status": {
+        1: "Single",
+        2: "Married",
+        3: "Widower",
+        4: "Divorced",
+        5: "Facto Union",
+        6: "Legally Separated",
+    },
+    "Daytime/evening attendance": {
+        1: "Daytime",
+        0: "Evening",
+    },
+    "Displaced": {1: "Yes", 0: "No"},
+    "Educational special needs": {1: "Yes", 0: "No"},
+    "Debtor": {1: "Yes", 0: "No"},
+    "Tuition fees up to date": {1: "Yes", 0: "No"},
+    "Gender": {1: "Male", 0: "Female"},
+    "Scholarship holder": {1: "Yes", 0: "No"},
+    "International": {1: "Yes", 0: "No"},
+    "Course": {
+        33: "Biofuel Production Technologies",
+        171: "Animation and Multimedia Design",
+        8014: "Social Service (Evening)",
+        9003: "Agronomy",
+        9070: "Communication Design",
+        9085: "Veterinary Nursing",
+        9119: "Informatics Engineering",
+        9130: "Equinculture",
+        9147: "Management",
+        9238: "Social Service",
+        9254: "Tourism",
+        9500: "Nursing",
+        9556: "Oral Hygiene",
+        9670: "Advertising and Marketing Management",
+        9773: "Journalism and Communication",
+        9853: "Basic Education",
+        9991: "Management (Evening)",
+    },
+    "Previous qualification": {
+        1: "Secondary education (12th Pass)",
+        2: "Higher education - bachelor's degree",
+        3: "Higher education - degree",
+        4: "Higher education - master's",
+        5: "Higher education - doctorate",
+        6: "Frequency of higher education",
+        9: "12th year of schooling - not completed",
+        10: "11th year of schooling - not completed",
+        12: "Other - 11th year of schooling",
+        14: "10th year of schooling",
+        15: "10th year of schooling - not completed",
+        19: "Basic education 3rd cycle (9th/10th/11th)",
+        38: "Basic education 2nd cycle (6th/7th/8th)",
+        39: "Technological specialization course",
+        40: "Higher education - degree (1st cycle)",
+        42: "Professional higher technical course",
+        43: "Higher education - master (2nd cycle)",
+    },
+    "Application mode": {
+        1: "1st phase - general contingent",
+        2: "Ordinance No. 612/93",
+        5: "1st phase - special contingent (Azores)",
+        7: "Holders of other higher courses",
+        10: "Ordinance No. 854-B/99",
+        15: "International student (bachelor)",
+        16: "1st phase - special contingent (Madeira)",
+        17: "2nd phase - general contingent",
+        18: "3rd phase - general contingent",
+        26: "Ordinance No. 533-A/99, item b2)",
+        27: "Ordinance No. 533-A/99, item b3",
+        39: "Over 23 years old",
+        42: "Transfer",
+        43: "Change of course",
+        44: "Technological specialization diploma holders",
+        51: "Change of institution/course",
+        53: "Short cycle diploma holders",
+        57: "Change of institution/course (International)",
+    },
+}
+
+FEATURE_DISPLAY_NAMES = {
+    "Marital status": "Marital Status",
+    "Application mode": "Admission Mode",
+    "Application order": "Course Preference Order",
+    "Course": "Enrolled Programme / Course",
+    "Daytime/evening attendance": "Shift (Daytime / Evening)",
+    "Previous qualification": "Previous Qualification",
+    "Previous qualification (grade)": "Previous Qualification Grade",
+    "Nacionality": "Nationality",
+    "Mother's qualification": "Mother's Education Level",
+    "Father's qualification": "Father's Education Level",
+    "Mother's occupation": "Mother's Occupation",
+    "Father's occupation": "Father's Occupation",
+    "Admission grade": "Admission / Entrance Grade",
+    "Displaced": "Living Away From Home (Displaced)",
+    "Educational special needs": "Special Educational Needs",
+    "Debtor": "Fee Debtor Status",
+    "Tuition fees up to date": "Tuition Fees Paid Up to Date",
+    "Gender": "Gender",
+    "Scholarship holder": "Scholarship Holder Status",
+    "Age at enrollment": "Age at Admission",
+    "International": "International Student Status",
+    "Curricular units 1st sem (credited)": "1st Sem Credits Transferred",
+    "Curricular units 1st sem (enrolled)": "1st Sem Subjects/Units Enrolled",
+    "Curricular units 1st sem (evaluations)": "1st Sem Exams Attempted",
+    "Curricular units 1st sem (approved)": "1st Sem Subjects/Units Passed",
+    "Curricular units 1st sem (grade)": "1st Sem Grade Average",
+    "Curricular units 1st sem (without evaluations)": "1st Sem Unattempted Exams",
+    "Unemployment rate": "Regional Unemployment Rate (%)",
+    "Inflation rate": "Regional Inflation Rate (%)",
+    "GDP": "Regional GDP Growth",
+    "sem1_pass_ratio": "1st Sem Pass Ratio (Passed / Enrolled)",
+    "sem1_failed_units": "1st Sem Failed Subjects/Units",
+    "sem1_eval_ratio": "1st Sem Exam Attempt Ratio",
+    "grade_drop": "Academic Grade Drop (Admission vs Sem 1)",
+}

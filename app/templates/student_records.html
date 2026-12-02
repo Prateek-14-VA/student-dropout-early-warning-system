@@ -1,0 +1,93 @@
+﻿{% extends "base.html" %}
+{% block title %}Student Records - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Anonymized Student Records</h3>
+    <p class="text-muted small mb-0">All registered student profiles across BE, MCA, MBA, MCom, BBA, BCA, BA &amp; BSc</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prediction.csv_upload') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-upload me-1"></i> CSV Upload</a>
+    <a href="{{ url_for('main.student_register') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Register Student</a>
+  </div>
+</div>
+
+<div class="card-modern p-3 mb-4">
+  <form method="GET" action="{{ url_for('main.student_records') }}" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold mb-1">Programme / Course</label>
+      <select name="program_name" class="form-select form-select-sm">
+        <option value="">All Programmes</option>
+        {% for code, info in indian_programs.items() %}
+          <option value="{{ code }}" {% if filters.get('program_name') == code %}selected{% endif %}>{{ info.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Risk Tier</label>
+      <select name="risk_category" class="form-select form-select-sm">
+        <option value="">All Risk Tiers</option>
+        <option value="High Risk" {% if filters.get('risk_category') == 'High Risk' %}selected{% endif %}>High Risk</option>
+        <option value="Medium Risk" {% if filters.get('risk_category') == 'Medium Risk' %}selected{% endif %}>Medium Risk</option>
+        <option value="Low Risk" {% if filters.get('risk_category') == 'Low Risk' %}selected{% endif %}>Low Risk</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-dark btn-sm">Apply Filters</button>
+    </div>
+  </form>
+</div>
+
+<div class="card-modern">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Student ID &amp; Name</th>
+          <th>Programme &amp; Specialization</th>
+          <th>Admission Mode</th>
+          <th>Prev. Qual.</th>
+          <th>Latest Stage</th>
+          <th>Dropout Risk</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stu in students %}
+          {% set pred = stu.latest_prediction %}
+          <tr>
+            <td class="fw-bold"><a href="{{ url_for('main.student_profile', student_id=stu.student_id) }}">{{ stu.student_id }}</a><div class="text-muted fw-normal small">{{ stu.student_name or "Not Provided" }}</div></td>
+            <td class="small">
+              <div class="fw-semibold">{{ stu.program_name }}{% if stu.be_branch %} — {{ stu.be_branch }}{% endif %}</div>
+              <div class="text-muted" style="font-size: 0.78rem;">{{ stu.specialization }}</div>
+            </td>
+            <td class="small">{{ stu.admission_mode_indian }}{% if stu.entrance_rank %} <span class="text-muted">(#{{ stu.entrance_rank }})</span>{% endif %}</td>
+            <td class="small">{{ stu.prev_qual_score }} {{ stu.prev_qual_scale|upper }}</td>
+            <td>{% if pred %}<span class="badge bg-secondary">{{ pred.prediction_stage|title }}</span>{% else %}-{% endif %}</td>
+            <td>
+              {% if pred %}
+                {% set r_cls = 'badge-high-risk' if pred.risk_category == 'High Risk' else ('badge-medium-risk' if pred.risk_category == 'Medium Risk' else 'badge-low-risk') %}
+                <span class="badge {{ r_cls }}">{{ "%.1f"|format(pred.dropout_probability * 100) }}% ({{ pred.risk_category }})</span>
+              {% else %}-{% endif %}
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <a href="{{ url_for('main.student_profile', student_id=stu.student_id) }}" class="btn btn-outline-primary">Profile</a>
+                {% if pred %}
+                  <a href="{{ url_for('prediction.shap_explanation', prediction_id=pred.prediction_id) }}" class="btn btn-outline-dark">SHAP</a>
+                  <a href="{{ url_for('main.export_student_pdf', student_id=stu.student_id) }}" class="btn btn-outline-danger"><i class="bi bi-file-pdf"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No student records match your filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+

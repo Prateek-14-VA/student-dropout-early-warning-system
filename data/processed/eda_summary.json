@@ -1,0 +1,35 @@
+{
+  "total_records": 4424,
+  "duplicate_rows": 0,
+  "missing_values": 0,
+  "class_distribution": {
+    "Dropout": {
+      "count": 1421,
+      "percentage": 32.12
+    },
+    "Enrolled": {
+      "count": 794,
+      "percentage": 17.95
+    },
+    "Graduate": {
+      "count": 2209,
+      "percentage": 49.93
+    }
+  },
+  "dropout_rate_by_tuition_paid": {
+    "Fees Paid": 24.74,
+    "Fees Unpaid": 86.55
+  },
+  "dropout_rate_by_scholarship": {
+    "No Scholarship": 38.71,
+    "Scholarship": 12.19
+  },
+  "dropout_rate_by_debtor": {
+    "Debtor": 62.03,
+    "Non-Debtor": 28.28
+  },
+  "dropout_rate_by_gender": {
+    "Female": 25.1,
+    "Male": 45.05
+  }
+}

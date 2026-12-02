@@ -1,0 +1,93 @@
+{
+  "stage": "semester",
+  "selected_model": "XGBoost",
+  "class_names": [
+    "Dropout",
+    "Enrolled",
+    "Graduate"
+  ],
+  "evaluated_at": "2026-11-30T07:28:48.512772",
+  "models": {
+    "Logistic Regression": {
+      "cv_macro_f1_mean": 0.67,
+      "cv_macro_f1_std": 0.0225,
+      "cv_accuracy_mean": 0.7146,
+      "cv_roc_auc_mean": 0.8573,
+      "test_accuracy": 0.6859,
+      "test_macro_f1": 0.646,
+      "test_dropout_recall": 0.6761,
+      "test_roc_auc": 0.8497,
+      "confusion_matrix": [
+        [
+          192,
+          64,
+          28
+        ],
+        [
+          29,
+          86,
+          44
+        ],
+        [
+          26,
+          87,
+          329
+        ]
+      ]
+    },
+    "Random Forest": {
+      "cv_macro_f1_mean": 0.6907,
+      "cv_macro_f1_std": 0.0223,
+      "cv_accuracy_mean": 0.7519,
+      "cv_roc_auc_mean": 0.8681,
+      "test_accuracy": 0.7288,
+      "test_macro_f1": 0.668,
+      "test_dropout_recall": 0.7113,
+      "test_roc_auc": 0.865,
+      "confusion_matrix": [
+        [
+          202,
+          46,
+          36
+        ],
+        [
+          40,
+          71,
+          48
+        ],
+        [
+          21,
+          49,
+          372
+        ]
+      ]
+    },
+    "XGBoost": {
+      "cv_macro_f1_mean": 0.6927,
+      "cv_macro_f1_std": 0.0181,
+      "cv_accuracy_mean": 0.7584,
+      "cv_roc_auc_mean": 0.8762,
+      "test_accuracy": 0.7311,
+      "test_macro_f1": 0.6654,
+      "test_dropout_recall": 0.7148,
+      "test_roc_auc": 0.8637,
+      "confusion_matrix": [
+        [
+          203,
+          42,
+          39
+        ],
+        [
+          39,
+          66,
+          54
+        ],
+        [
+          20,
+          44,
+          378
+        ]
+      ]
+    }
+  }
+}

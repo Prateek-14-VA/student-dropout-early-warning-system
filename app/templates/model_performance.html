@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+{% block title %}Model Performance & Comparison - SDEWS{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Machine Learning Model Evaluation &amp; Stage Comparison</h3>
+  <p class="text-muted small mb-0">Stratified 5-Fold Cross-Validation &amp; Held-Out Test Benchmarks on UCI #697 (n = 4,424)</p>
+</div>
+
+<div class="card-modern mb-4">
+  <div class="card-header">Algorithm Benchmark Table (Admission Stage vs Semester-1 Stage)</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Stage</th>
+          <th>Algorithm</th>
+          <th>Test Accuracy</th>
+          <th>Macro-F1 Score</th>
+          <th>Dropout Recall</th>
+          <th>ROC-AUC (OvR)</th>
+          <th>Deployment Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in metrics %}
+        <tr class="{% if m.is_selected %}table-primary{% endif %}">
+          <td><span class="badge bg-secondary">{{ m.prediction_stage|title }}</span></td>
+          <td class="fw-bold">{{ m.model_name }}</td>
+          <td>{{ "%.4f"|format(m.accuracy) }}</td>
+          <td class="fw-bold">{{ "%.4f"|format(m.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m.dropout_recall) }}</td>
+          <td>{{ "%.4f"|format(m.roc_auc) }}</td>
+          <td>
+            {% if m.is_selected %}
+              <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Active Production Model</span>
+            {% else %}
+              <span class="text-muted small">Baseline Candidate</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Admission vs Semester-1 Metric Gain</div>
+      <div class="card-body text-center">
+        <img src="{{ url_for('static', filename='img/evaluation/stage_comparison_metrics.png') }}" class="img-fluid rounded border" alt="Stage Comparison" />
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Held-Out Test Confusion Matrices</div>
+      <div class="card-body text-center">
+        <img src="{{ url_for('static', filename='img/evaluation/confusion_matrices.png') }}" class="img-fluid rounded border" alt="Confusion Matrices" />
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

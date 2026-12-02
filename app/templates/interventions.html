@@ -1,0 +1,91 @@
+﻿{% extends "base.html" %}
+{% block title %}Intervention Tracking - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Mentor Intervention Tracking &amp; Action Log</h3>
+    <p class="text-muted small mb-0">Assign mentors, schedule follow-ups, and record counselling outcomes</p>
+  </div>
+</div>
+
+<div class="card-modern p-3 mb-4">
+  <form method="GET" action="{{ url_for('interventions.list_interventions') }}" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for st in ['Pending', 'In Progress', 'Completed', 'Escalated'] %}
+          <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold mb-1">Priority</label>
+      <select name="priority" class="form-select form-select-sm">
+        <option value="">All Priorities</option>
+        {% for pr in ['High', 'Medium', 'Low'] %}
+          <option value="{{ pr }}" {% if priority_filter == pr %}selected{% endif %}>{{ pr }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="card-modern">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Student ID</th>
+          <th>Identified Risk Factor</th>
+          <th>Recommended Action</th>
+          <th>Priority</th>
+          <th>Update Intervention Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for iv in interventions %}
+        <tr>
+          <td class="fw-bold"><a href="{{ url_for('main.student_profile', student_id=iv.student_id) }}">{{ iv.student_id }}</a></td>
+          <td class="small fw-semibold" style="max-width: 210px;">{{ iv.risk_factor }}</td>
+          <td class="small" style="max-width: 280px;">{{ iv.recommended_action }}</td>
+          <td>
+            <span class="badge {% if iv.priority == 'High' %}bg-danger{% elif iv.priority == 'Medium' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">{{ iv.priority }}</span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('interventions.update_intervention', intervention_id=iv.intervention_id) }}" class="row g-1 align-items-center">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div class="col-md-4">
+                <input type="text" name="assigned_mentor" class="form-control form-control-sm" value="{{ iv.assigned_mentor }}" placeholder="Assigned Mentor" />
+              </div>
+              <div class="col-md-3">
+                <select name="intervention_status" class="form-select form-select-sm">
+                  {% for st in ['Pending', 'In Progress', 'Completed', 'Escalated'] %}
+                    <option value="{{ st }}" {% if iv.intervention_status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <input type="date" name="follow_up_date" class="form-control form-control-sm" value="{{ iv.follow_up_date }}" />
+              </div>
+              <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-sm btn-success">Update</button>
+              </div>
+              <div class="col-12 mt-1">
+                <input type="text" name="mentor_remarks" class="form-control form-control-sm" value="{{ iv.mentor_remarks or '' }}" placeholder="Mentor remarks / session notes..." />
+              </div>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No interventions match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

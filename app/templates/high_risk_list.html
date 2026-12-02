@@ -1,0 +1,55 @@
+﻿{% extends "base.html" %}
+{% block title %}Ranked High-Risk Student List - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Ranked At-Risk Student Watchlist</h3>
+    <p class="text-muted small mb-0">Students in High-Risk (&ge;65%) and Medium-Risk (35–64%) tiers sorted by estimated dropout probability</p>
+  </div>
+  <a href="{{ url_for('main.export_csv_report') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-download me-1"></i> Export CSV Watchlist</a>
+</div>
+
+<div class="card-modern">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Rank</th>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Stage</th>
+          <th>Dropout Probability</th>
+          <th>Risk Category</th>
+          <th>Primary SHAP Risk Driver</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stu in students %}
+          {% set pred = stu.latest_prediction %}
+          {% set top_s = pred.shap_explanations.first() %}
+          <tr>
+            <td class="fw-bold text-muted">#{{ loop.index }}</td>
+            <td class="fw-bold"><a href="{{ url_for('main.student_profile', student_id=stu.student_id) }}">{{ stu.student_id }}</a></td>
+            <td>{{ stu.department }}</td>
+            <td><span class="badge bg-secondary">{{ pred.prediction_stage|title }}</span></td>
+            <td class="fw-bold text-danger">{{ "%.2f"|format(pred.dropout_probability * 100) }}%</td>
+            <td>
+              {% set r_cls = 'badge-high-risk' if pred.risk_category == 'High Risk' else 'badge-medium-risk' %}
+              <span class="badge {{ r_cls }}">{{ pred.risk_category }}</span>
+            </td>
+            <td class="small">{{ top_s.explanation_text if top_s else "-" }}</td>
+            <td>
+              <a href="{{ url_for('prediction.shap_explanation', prediction_id=pred.prediction_id) }}" class="btn btn-sm btn-outline-dark">Explain</a>
+              <a href="{{ url_for('main.student_profile', student_id=stu.student_id) }}" class="btn btn-sm btn-outline-primary">Intervene</a>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No Medium or High Risk students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

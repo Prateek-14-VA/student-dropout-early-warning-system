@@ -1,0 +1,116 @@
+﻿{% extends "base.html" %}
+{% block title %}CSV Batch Upload - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Batch Student CSV Upload &amp; Screening</h3>
+    <p class="text-muted small mb-0">Upload multiple anonymized student records, validate schema, and generate batch risk predictions</p>
+  </div>
+  <a href="{{ url_for('prediction.download_csv_template') }}" class="btn btn-outline-primary btn-sm">
+    <i class="bi bi-file-earmark-arrow-down me-1"></i> Download Sample CSV Template
+  </a>
+</div>
+
+<div class="card-modern mb-4">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('prediction.csv_upload') }}" enctype="multipart/form-data" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Select CSV File *</label>
+        <input type="file" name="csv_file" accept=".csv" class="form-control" required />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Prediction Stage</label>
+        <select name="stage" class="form-select">
+          <option value="admission">Stage 1: Admission-Stage Model</option>
+          <option value="semester">Stage 2: Semester-1 Model (requires Sem-1 columns)</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-cloud-upload me-1"></i> Validate &amp; Run Predictions
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if validation_errors %}
+<div class="alert alert-danger">
+  <div class="fw-bold mb-1"><i class="bi bi-exclamation-octagon me-1"></i> Validation Issues Detected:</div>
+  <ul class="small mb-0">
+    {% for err in validation_errors %}
+      <li>{{ err }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% if preview_rows %}
+<div class="card-modern mb-4">
+  <div class="card-header">Uploaded File Preview (First {{ preview_rows|length }} Rows)</div>
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered small mb-0">
+      <thead class="table-light">
+        <tr>
+          {% for col in preview_rows[0].keys() %}
+            <th>{{ col }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview_rows %}
+          <tr>
+            {% for val in row.values() %}
+              <td>{{ val }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% if processed_predictions %}
+<div class="card-modern">
+  <div class="card-header bg-success-subtle text-success-emphasis">
+    Ranked Batch Prediction Results ({{ processed_predictions|length }} Students Processed)
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small">
+        <tr>
+          <th>Rank</th>
+          <th>Student ID</th>
+          <th>Stage</th>
+          <th>Predicted Status</th>
+          <th>Dropout Risk</th>
+          <th>Risk Tier</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in processed_predictions %}
+        <tr>
+          <td>#{{ loop.index }}</td>
+          <td class="fw-bold">{{ p.student_id }}</td>
+          <td>{{ p.prediction_stage|title }}</td>
+          <td>{{ p.predicted_status }}</td>
+          <td class="fw-bold text-danger">{{ "%.2f"|format(p.dropout_probability * 100) }}%</td>
+          <td>
+            {% set r_cls = 'badge-high-risk' if p.risk_category == 'High Risk' else ('badge-medium-risk' if p.risk_category == 'Medium Risk' else 'badge-low-risk') %}
+            <span class="badge {{ r_cls }}">{{ p.risk_category }}</span>
+          </td>
+          <td>
+            <a href="{{ url_for('prediction.prediction_result', prediction_id=p.prediction_id) }}" class="btn btn-sm btn-outline-primary">Result &amp; SHAP</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

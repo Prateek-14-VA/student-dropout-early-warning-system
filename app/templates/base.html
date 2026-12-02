@@ -1,0 +1,132 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Student Dropout Early Warning System{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- Sidebar -->
+<aside class="sidebar" id="appSidebar">
+  <div class="sidebar-brand d-flex align-items-center justify-content-between">
+    <div>
+      <div class="fw-bold text-white fs-6"><i class="bi bi-shield-check text-info me-1"></i> SDEWS-XAI</div>
+      <small class="text-secondary" style="font-size: 0.72rem;">Explainable Early Warning</small>
+    </div>
+    <button class="btn btn-sm btn-outline-light d-lg-none" onclick="toggleSidebar()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="sidebar-section-label">Overview</div>
+  <nav class="nav flex-column">
+    {% if current_user.role in ('Admin', 'HoD') %}
+    <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+      <i class="bi bi-speedometer2"></i> Admin / HoD Dashboard
+    </a>
+    {% endif %}
+    <a class="nav-link {% if request.endpoint == 'main.mentor_dashboard' %}active{% endif %}" href="{{ url_for('main.mentor_dashboard') }}">
+      <i class="bi bi-person-heart"></i> Mentor Dashboard
+    </a>
+    <a class="nav-link {% if request.endpoint == 'main.high_risk_list' %}active{% endif %}" href="{{ url_for('main.high_risk_list') }}">
+      <i class="bi bi-exclamation-triangle text-warning"></i> High-Risk Student List
+    </a>
+  </nav>
+
+  <div class="sidebar-section-label">Student & Predictions</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.endpoint == 'main.student_register' %}active{% endif %}" href="{{ url_for('main.student_register') }}">
+      <i class="bi bi-person-plus"></i> Register Student
+    </a>
+    <a class="nav-link {% if request.endpoint == 'main.student_records' %}active{% endif %}" href="{{ url_for('main.student_records') }}">
+      <i class="bi bi-people"></i> Student Records
+    </a>
+    <a class="nav-link {% if request.endpoint == 'prediction.predict_admission' %}active{% endif %}" href="{{ url_for('prediction.predict_admission') }}">
+      <i class="bi bi-1-circle"></i> Admission Prediction
+    </a>
+    <a class="nav-link {% if request.endpoint == 'prediction.predict_semester' %}active{% endif %}" href="{{ url_for('prediction.predict_semester') }}">
+      <i class="bi bi-2-circle"></i> Semester-1 Prediction
+    </a>
+    <a class="nav-link {% if request.endpoint == 'prediction.csv_upload' %}active{% endif %}" href="{{ url_for('prediction.csv_upload') }}">
+      <i class="bi bi-file-earmark-spreadsheet"></i> CSV Batch Upload
+    </a>
+  </nav>
+
+  <div class="sidebar-section-label">Actions & Analytics</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% if request.endpoint == 'interventions.list_interventions' %}active{% endif %}" href="{{ url_for('interventions.list_interventions') }}">
+      <i class="bi bi-clipboard2-check"></i> Intervention Tracking
+    </a>
+    <a class="nav-link {% if request.endpoint == 'main.model_performance' %}active{% endif %}" href="{{ url_for('main.model_performance') }}">
+      <i class="bi bi-cpu"></i> Model Performance
+    </a>
+    <a class="nav-link {% if request.endpoint == 'main.fairness_analysis' %}active{% endif %}" href="{{ url_for('main.fairness_analysis') }}">
+      <i class="bi bi-balance-scale"></i> Fairness & Bias Audit
+    </a>
+    <a class="nav-link {% if request.endpoint == 'main.reports_analytics' %}active{% endif %}" href="{{ url_for('main.reports_analytics') }}">
+      <i class="bi bi-bar-chart-line"></i> Reports & India Context
+    </a>
+    {% if current_user.role == 'Admin' %}
+    <a class="nav-link {% if request.endpoint == 'auth.user_management' %}active{% endif %}" href="{{ url_for('auth.user_management') }}">
+      <i class="bi bi-person-gear"></i> User Management
+    </a>
+    {% endif %}
+  </nav>
+</aside>
+
+<!-- Main Content Wrapper -->
+<div class="main-wrapper">
+  <header class="topbar d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary btn-sm d-lg-none" onclick="toggleSidebar()">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+      <span class="fw-semibold text-secondary small d-none d-sm-inline">
+        Acharya Institute of Technology &bull; Student Retention Analytics
+      </span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+        <i class="bi bi-person-badge me-1"></i>{{ current_user.full_name }} ({{ current_user.role }})
+      </span>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </div>
+  </header>
+
+  <main class="content-area">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-white border-top py-2 px-4 text-muted small d-flex justify-content-between">
+    <span>Student Dropout Early Warning System using Explainable ML (SHAP)</span>
+    <span>Privacy-First: Real Names &amp; USNs Excluded</span>
+  </footer>
+</div>
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

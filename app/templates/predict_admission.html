@@ -1,0 +1,165 @@
+﻿{% extends "base.html" %}
+{% block title %}Admission-Stage Prediction (Model A) - SDEWS{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <span class="badge bg-primary-subtle text-primary mb-1">Model A &bull; Day-1 Early Warning</span>
+  <h3 class="fw-bold mb-0">Admission-Stage Dropout Prediction</h3>
+  <p class="text-muted small mb-0">Predicts student dropout risk strictly using admission-time programme, entrance rank, qualifying CGPA/%, and financial details.</p>
+</div>
+
+<div class="card-modern">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('prediction.predict_admission') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="row g-3">
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Student ID *</label>
+          <input type="text" name="student_id" class="form-control" placeholder="STU-2026-050" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Student Full Name *</label>
+          <input type="text" name="student_name" class="form-control" placeholder="e.g., Priya Nair" required />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Academic Year</label>
+          <input type="text" name="academic_year" class="form-control" value="2026-27" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Age at Admission *</label>
+          <input type="number" name="age_at_enrollment" class="form-control" min="16" max="70" value="21" required />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Gender</label>
+          <select name="gender" class="form-select">
+            <option value="1">Male</option>
+            <option value="0">Female</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Enrolled Programme / Course *</label>
+          <select name="program_name" id="admProgramSelect" class="form-select" required>
+            {% for code, info in indian_programs.items() %}
+              <option value="{{ code }}" {% if code == 'MCA' %}selected{% endif %}>{{ info.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4" id="admBeBranchWrap" style="display: none;">
+          <label class="form-label small fw-semibold">B.E. Engineering Branch *</label>
+          <select name="be_branch" id="admBeBranchSelect" class="form-select">
+            <option value="">-- Select B.E. Branch --</option>
+            {% for br in be_branches %}
+              <option value="{{ br }}">{{ br }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Specialization (Enter Manually)</label>
+          <input type="text" name="specialization" class="form-control" placeholder="e.g., Artificial Intelligence / Finance" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Admission Mode *</label>
+          <select name="admission_mode_indian" id="admStageMode" class="form-select" required>
+            {% for mode_key, m_info in admission_modes.items() %}
+              <option value="{{ mode_key }}">{{ m_info.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4" id="admStageRankWrap">
+          <label class="form-label small fw-semibold">Admission Entrance Ranking *</label>
+          <input type="number" name="entrance_rank" id="admStageRankInput" class="form-control" min="1" placeholder="e.g., 5200" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Previous Qualification</label>
+          <select name="previous_qualification" class="form-select">
+            {% for code, label in prev_quals.items() %}
+              <option value="{{ code }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Prev. Qual. Scale</label>
+          <select name="prev_qual_scale" id="admPrevScale" class="form-select">
+            <option value="percentage">Percentage (%)</option>
+            <option value="cgpa">CGPA (10-Point)</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold" id="admPrevLabel">Prev. Qual. Percentage (%) *</label>
+          <input type="number" step="0.01" name="prev_qual_score" id="admPrevInput" class="form-control" min="0" max="100" value="75.0" required />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Tuition Fees Paid</label>
+          <select name="tuition_fees_up_to_date" class="form-select">
+            <option value="1">Yes (Paid)</option>
+            <option value="0">No (Unpaid)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Fee Debtor</label>
+          <select name="debtor" class="form-select">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-semibold">Scholarship</label>
+          <select name="scholarship_holder" class="form-select">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-cpu me-1"></i> Run Admission-Stage Prediction &amp; SHAP
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const pSel = document.getElementById("admProgramSelect");
+  const beWrap = document.getElementById("admBeBranchWrap");
+  const beSel = document.getElementById("admBeBranchSelect");
+  const mSel = document.getElementById("admStageMode");
+  const rWrap = document.getElementById("admStageRankWrap");
+  const rInp = document.getElementById("admStageRankInput");
+
+  function syncBeBranch() {
+    const isBE = pSel.value === "BE";
+    beWrap.style.display = isBE ? "block" : "none";
+    beSel.required = isBE;
+    if (!isBE) beSel.value = "";
+  }
+
+  function syncRank() {
+    const needs = (mSel.value === "KEA" || mSel.value === "Other Govt Exams");
+    rWrap.style.display = needs ? "block" : "none";
+    rInp.required = needs;
+    if (!needs) rInp.value = "";
+  }
+
+  document.getElementById("admPrevScale").addEventListener("change", function () {
+    const isCgpa = this.value === "cgpa";
+    document.getElementById("admPrevLabel").textContent = isCgpa ? "Prev. Qual. CGPA (0–10) *" : "Prev. Qual. Percentage (%) *";
+    const inp = document.getElementById("admPrevInput");
+    inp.max = isCgpa ? "10" : "100";
+    inp.value = isCgpa ? "7.5" : "75.0";
+  });
+
+  pSel.addEventListener("change", syncBeBranch);
+  mSel.addEventListener("change", syncRank);
+  document.addEventListener("DOMContentLoaded", () => {
+    syncBeBranch();
+    syncRank();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,156 @@
+﻿{% extends "base.html" %}
+{% block title %}Admin & HoD Dashboard - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Institutional Early Warning Dashboard</h3>
+    <p class="text-muted small mb-0">Real-time student retention risk analytics across Admission &amp; Semester stages</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prediction.predict_admission') }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-1-circle me-1"></i> New Admission Prediction
+    </a>
+    <a href="{{ url_for('prediction.predict_semester') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-2-circle me-1"></i> New Semester Prediction
+    </a>
+  </div>
+</div>
+
+<div class="card-modern p-3 mb-4">
+  <form method="GET" action="{{ url_for('main.dashboard') }}" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Programme / Course</label>
+      <select name="program_name" class="form-select form-select-sm">
+        <option value="">All Programmes</option>
+        {% for code, info in indian_programs.items() %}
+          <option value="{{ code }}" {% if filters.get('program_name') == code %}selected{% endif %}>{{ info.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Prediction Stage</label>
+      <select name="stage" class="form-select form-select-sm">
+        <option value="">All Stages</option>
+        <option value="admission" {% if filters.get('stage') == 'admission' %}selected{% endif %}>Admission Stage</option>
+        <option value="semester" {% if filters.get('stage') == 'semester' %}selected{% endif %}>Semester Stage</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Academic Year</label>
+      <select name="academic_year" class="form-select form-select-sm">
+        <option value="">All Years</option>
+        {% for y in years %}
+          <option value="{{ y }}" {% if filters.get('academic_year') == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold mb-1">Risk Category</label>
+      <select name="risk_category" class="form-select form-select-sm">
+        <option value="">All Tiers</option>
+        <option value="High Risk" {% if filters.get('risk_category') == 'High Risk' %}selected{% endif %}>High Risk</option>
+        <option value="Medium Risk" {% if filters.get('risk_category') == 'Medium Risk' %}selected{% endif %}>Medium Risk</option>
+        <option value="Low Risk" {% if filters.get('risk_category') == 'Low Risk' %}selected{% endif %}>Low Risk</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button type="submit" class="btn btn-dark btn-sm"><i class="bi bi-funnel"></i> Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div>
+        <div class="text-muted small fw-semibold">Registered Students</div>
+        <div class="fs-3 fw-bold">{{ total_students }}</div>
+      </div>
+      <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between border-danger-subtle">
+      <div>
+        <div class="text-danger small fw-semibold">High-Risk (&ge; 65%)</div>
+        <div class="fs-3 fw-bold text-danger">{{ high_risk }}</div>
+      </div>
+      <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-octagon-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between border-warning-subtle">
+      <div>
+        <div class="text-warning-emphasis small fw-semibold">Medium-Risk (35–64%)</div>
+        <div class="fs-3 fw-bold text-warning-emphasis">{{ medium_risk }}</div>
+      </div>
+      <div class="kpi-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between border-success-subtle">
+      <div>
+        <div class="text-success small fw-semibold">Low-Risk (&lt; 35%)</div>
+        <div class="fs-3 fw-bold text-success">{{ low_risk }}</div>
+      </div>
+      <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-shield-fill-check"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card py-2 px-3 d-flex justify-content-between align-items-center">
+      <span class="small fw-semibold text-secondary">Predicted Dropout Class</span>
+      <span class="badge bg-danger fs-6">{{ pred_dropout }}</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card py-2 px-3 d-flex justify-content-between align-items-center">
+      <span class="small fw-semibold text-secondary">Predicted Enrolled Class</span>
+      <span class="badge bg-primary fs-6">{{ pred_enrolled }}</span>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card py-2 px-3 d-flex justify-content-between align-items-center">
+      <span class="small fw-semibold text-secondary">Predicted Graduate Class</span>
+      <span class="badge bg-success fs-6">{{ pred_graduate }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Student Dropout Risk Distribution</div>
+      <div class="card-body"><div id="chartRiskDist" style="height: 290px;"></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Predicted Academic Outcomes (3-Class Breakdown)</div>
+      <div class="card-body"><div id="chartOutcomes" style="height: 290px;"></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Admission-Stage vs Semester Stage Average Risk</div>
+      <div class="card-body"><div id="chartStageCompare" style="height: 280px;"></div></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-modern h-100">
+      <div class="card-header">Mentor Intervention Completion Status</div>
+      <div class="card-body"><div id="chartInterventions" style="height: 280px;"></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartPayload = {{ chart_payload | tojson }};
+  document.addEventListener("DOMContentLoaded", () => renderAdminCharts(chartPayload));
+</script>
+{% endblock %}

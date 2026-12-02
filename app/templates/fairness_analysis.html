@@ -1,0 +1,59 @@
+﻿{% extends "base.html" %}
+{% block title %}Fairness & Bias Audit - SDEWS{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-0">Algorithmic Fairness &amp; Subgroup Bias Audit</h3>
+  <p class="text-muted small mb-0">Evaluating Dropout Recall (True Positive Rate) and False Positive Rate across demographic &amp; socio-economic groups</p>
+</div>
+
+{% if fairness.ethical_note %}
+<div class="alert alert-info small">
+  <i class="bi bi-shield-check me-1"></i> <strong>Ethical AI Safeguard:</strong> {{ fairness.ethical_note }}
+</div>
+{% endif %}
+
+{% if fairness.semester_stage %}
+<div class="row g-4 mb-4">
+  {% for attr_key, attr_data in fairness.semester_stage.items() %}
+  <div class="col-lg-4">
+    <div class="card-modern h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Subgroup: {{ attr_key }}</span>
+        <span class="badge bg-dark">EO Diff: {{ attr_data.equal_opportunity_diff }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm small mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Group</th>
+              <th>n</th>
+              <th>Recall</th>
+              <th>FPR</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for grp, stats in attr_data.subgroups.items() %}
+            <tr>
+              <td class="fw-semibold">{{ grp }}</td>
+              <td>{{ stats.sample_size }}</td>
+              <td class="text-primary fw-bold">{{ "%.3f"|format(stats.dropout_recall_tpr) }}</td>
+              <td class="text-danger">{{ "%.3f"|format(stats.false_positive_rate) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card-modern">
+  <div class="card-header">Gender Fairness Comparison Chart (Semester-Stage Model)</div>
+  <div class="card-body text-center">
+    <img src="{{ url_for('static', filename='img/evaluation/fairness_audit_gender.png') }}" class="img-fluid rounded border" style="max-height: 380px;" alt="Gender Fairness Audit" />
+  </div>
+</div>
+{% endblock %}

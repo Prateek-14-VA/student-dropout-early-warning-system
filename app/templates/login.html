@@ -1,0 +1,60 @@
+﻿{% extends "base.html" %}
+{% block title %}Login - Student Dropout Early Warning System{% endblock %}
+
+{% block auth_content %}
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #0b1f33 0%, #1e3a8a 100%);">
+  <div class="card border-0 shadow-lg overflow-hidden" style="max-width: 920px; width: 100%; border-radius: 16px;">
+    <div class="row g-0">
+      <div class="col-lg-6 p-4 p-md-5 text-white d-flex flex-column justify-content-between" style="background: linear-gradient(160deg, #0f2942 0%, #0d9488 100%);">
+        <div>
+          <span class="badge bg-light text-dark mb-3 px-3 py-1">MCA Project &bull; Explainable AI</span>
+          <h3 class="fw-bold mb-3">Student Dropout Early Warning System</h3>
+          <p class="small opacity-75">
+            Proactively identify at-risk students at admission and after Semester 1 using calibrated Machine Learning and SHAP feature explanations.
+          </p>
+        </div>
+        <div class="small bg-dark bg-opacity-25 p-3 rounded-3">
+          <div class="fw-semibold mb-1"><i class="bi bi-key me-1"></i> Role-Based Demo Credentials:</div>
+          <div><strong>Admin:</strong> <code>admin</code> / <code>Admin@123</code></div>
+          <div><strong>HoD:</strong> <code>hod_mca</code> / <code>Hod@123</code></div>
+          <div><strong>Mentor:</strong> <code>mentor_1</code> / <code>Mentor@123</code></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 bg-white p-4 p-md-5">
+        <h4 class="fw-bold mb-1">Institutional Sign In</h4>
+        <p class="text-muted small mb-4">Enter your authorized faculty or administrator credentials.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} py-2 small">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="e.g., admin" required autofocus />
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold small">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" class="form-control" placeholder="••••••••" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Dashboard
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

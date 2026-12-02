@@ -1,0 +1,169 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ student.student_id }} Profile - SDEWS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Student Risk Profile: {{ student.student_id }} — {{ student.student_name or "Not Provided" }}</h3>
+    <p class="text-muted small mb-0">
+      Programme: <strong>{{ student.program_name }}</strong> ({{ student.specialization }}) &bull; Academic Year: {{ student.academic_year }}
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prediction.run_for_student', student_id=student.student_id, stage='admission') }}" class="btn btn-outline-primary btn-sm">Re-run Admission Model</a>
+    {% if student.has_semester_data %}
+      <a href="{{ url_for('prediction.run_for_student', student_id=student.student_id, stage='semester') }}" class="btn btn-primary btn-sm">Re-run Semester Model</a>
+    {% endif %}
+    {% if latest_pred %}
+      <a href="{{ url_for('main.export_student_pdf', student_id=student.student_id) }}" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card-modern mb-4">
+      <div class="card-header">Admission &amp; Academic Profile</div>
+      <div class="card-body small">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Programme</th><td>{{ student.program_name }}{% if student.be_branch %} ({{ student.be_branch }}){% endif %}</td></tr>
+          <tr><th class="text-muted">Specialization</th><td>{{ student.specialization }}</td></tr>
+          <tr><th class="text-muted">Age / Gender</th><td>{{ student.age_at_enrollment }} yrs / {{ 'Male' if student.gender == 1 else 'Female' }}</td></tr>
+          <tr><th class="text-muted">Admission Mode</th><td>{{ student.admission_mode_indian }}{% if student.entrance_rank %} (Rank: {{ student.entrance_rank }}){% endif %}</td></tr>
+          <tr><th class="text-muted">Previous Qualification</th><td>{{ prev_quals.get(student.previous_qualification, 'Qualifying Exam') }}</td></tr>
+          <tr><th class="text-muted">Prev. Qual. Score</th><td>{{ student.prev_qual_score }} ({{ student.prev_qual_scale|upper }})</td></tr>
+          <tr><th class="text-muted">Tuition Fees Paid</th><td>{{ 'Yes (Paid)' if student.tuition_fees_up_to_date == 1 else 'No (Unpaid)' }}</td></tr>
+          <tr><th class="text-muted">Scholarship Holder</th><td>{{ 'Yes' if student.scholarship_holder == 1 else 'No' }}</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-modern">
+      <div class="card-header bg-light">Update Financial &amp; Semester Records</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('main.student_profile', student_id=student.student_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Tuition Fees Paid</label>
+              <select name="tuition_fees_up_to_date" class="form-select form-select-sm">
+                <option value="1" {% if student.tuition_fees_up_to_date == 1 %}selected{% endif %}>Yes</option>
+                <option value="0" {% if student.tuition_fees_up_to_date == 0 %}selected{% endif %}>No (Unpaid)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Fee Debtor</label>
+              <select name="debtor" class="form-select form-select-sm">
+                <option value="0" {% if student.debtor == 0 %}selected{% endif %}>No</option>
+                <option value="1" {% if student.debtor == 1 %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Internal Exams Conducted</label>
+              <input type="number" name="internal_exams_conducted" class="form-control form-control-sm" min="1" value="{{ student.internal_exams_conducted or 3 }}" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Exams Student Attended</label>
+              <input type="number" name="internal_exams_attended" class="form-control form-control-sm" min="0" value="{{ student.internal_exams_attended or 3 }}" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Internal Marks (%)</label>
+              <input type="number" step="0.1" name="internal_marks_pct" class="form-control form-control-sm" value="{{ student.internal_marks_pct or 70 }}" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Prev Sem Attendance (%)</label>
+              <input type="number" step="0.1" name="attendance_pct" class="form-control form-control-sm" value="{{ student.attendance_pct or 80 }}" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Sem Score Scale</label>
+              <select name="sem_exam_scale" class="form-select form-select-sm">
+                <option value="cgpa" {% if student.sem_exam_scale == 'cgpa' %}selected{% endif %}>CGPA</option>
+                <option value="percentage" {% if student.sem_exam_scale == 'percentage' %}selected{% endif %}>Percentage</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Sem Exam Score</label>
+              <input type="number" step="0.01" name="sem_exam_score" class="form-control form-control-sm" value="{{ student.sem_exam_score or 7.0 }}" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-dark btn-sm w-100 mt-2">Save Updated Record</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card-modern mb-4">
+      <div class="card-header">Prediction History (Admission vs Semester)</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Stage</th>
+              <th>Model</th>
+              <th>Outcome</th>
+              <th>Dropout Risk</th>
+              <th>Risk Tier</th>
+              <th>Date</th>
+              <th>Explain</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in predictions %}
+            <tr>
+              <td><span class="badge bg-secondary">{{ p.prediction_stage|title }}</span></td>
+              <td class="small">{{ p.model_name }}</td>
+              <td class="fw-bold">{{ p.predicted_status }}</td>
+              <td class="fw-bold text-danger">{{ "%.1f"|format(p.dropout_probability * 100) }}%</td>
+              <td>
+                {% set r_cls = 'badge-high-risk' if p.risk_category == 'High Risk' else ('badge-medium-risk' if p.risk_category == 'Medium Risk' else 'badge-low-risk') %}
+                <span class="badge {{ r_cls }}">{{ p.risk_category }}</span>
+              </td>
+              <td class="small text-muted">{{ p.prediction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td><a href="{{ url_for('prediction.shap_explanation', prediction_id=p.prediction_id) }}" class="btn btn-xs btn-outline-dark py-0 px-2 small">SHAP</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-modern mb-4">
+      <div class="card-header">Latest Top 5 SHAP Contributing Reasons</div>
+      <div class="card-body">
+        {% for s in shap_items %}
+          <div class="border-start border-4 {% if s.shap_value > 0 %}border-danger{% else %}border-success{% endif %} ps-3 py-1 mb-2">
+            <div class="d-flex justify-content-between small fw-semibold">
+              <span>{{ s.display_name }} ({{ s.readable_value }})</span>
+              <span class="{% if s.shap_value > 0 %}text-danger{% else %}text-success{% endif %}">SHAP: {{ "%+.4f"|format(s.shap_value) }}</span>
+            </div>
+            <div class="small text-muted">{{ s.explanation_text }}</div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No SHAP explanations available yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card-modern">
+      <div class="card-header">Intervention Action Log</div>
+      <div class="card-body">
+        {% for iv in interventions %}
+          <div class="border rounded-3 p-3 mb-2 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold small">{{ iv.risk_factor }}</span>
+              <span class="badge bg-primary">{{ iv.intervention_status }}</span>
+            </div>
+            <p class="small mb-1">{{ iv.recommended_action }}</p>
+            <div class="text-muted" style="font-size: 0.78rem;">Mentor: {{ iv.assigned_mentor }} | Follow-up: {{ iv.follow_up_date }}</div>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">No interventions logged.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
